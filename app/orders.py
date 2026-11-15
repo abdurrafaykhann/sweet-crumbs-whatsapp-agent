@@ -6,7 +6,7 @@ from __future__ import annotations
 import datetime as dt
 
 from sqlalchemy import Date, func, or_
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from . import clock, inventory, notify, repo, rules
 from . import models as m
@@ -55,7 +55,7 @@ def serialize(s: Session, o: m.Order, detail: bool = False) -> dict:
 
 def list_orders(s: Session, *, status: str | None = None, date: dt.date | None = None, branch: str | None = None, fulfilment: str | None = None,
                 q: str | None = None, limit: int = 50, offset: int = 0) -> dict:
-    query = s.query(m.Order).join(m.Customer)
+    query = s.query(m.Order).join(m.Customer).options(selectinload(m.Order.items), selectinload(m.Order.customer))   # bulk-load lines and customers
     if status:
         query = query.filter(m.Order.status == status)
     if date:

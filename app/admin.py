@@ -10,6 +10,7 @@ import jwt
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
+from sqlalchemy.orm import selectinload
 
 from . import analytics, classifier, clock, devtools, events, handoff, kv, orders, whatsapp
 from . import models as m
@@ -252,7 +253,7 @@ def menu():
     with session_scope() as s:
         return [{"sku": p.sku, "name": p.name, "category": p.category, "made_to_order": p.made_to_order,
                  "variants": [{"id": v.id, "label": v.label, "price": v.price, "stock": v.stock} for v in p.variants]}
-                for p in s.query(m.Product).order_by(m.Product.id)]
+                for p in s.query(m.Product).options(selectinload(m.Product.variants)).order_by(m.Product.id)]   # one query for all variants, not one per product
 
 
 class VariantBody(BaseModel):
@@ -312,7 +313,7 @@ def customers(q: str | None = None):
             like = f"%{q.strip()}%"
             query = query.filter(m.Customer.name.ilike(like) | m.Customer.phone.like(like))
         out = []
-        for c in query.order_by(m.Customer.name):
+        for c in query.options(selectinload(m.Customer.orders)).order_by(m.Customer.name):
             live = [o for o in c.orders if o.status != "cancelled"]
             out.append({"id": c.id, "name": c.name, "phone": c.phone, "language": c.language, "points": c.points, "orders": len(c.orders),
                         "spent": sum(o.total for o in live), "last_order": max((o.created_at for o in c.orders), default=None) and max(o.created_at for o in c.orders).isoformat(timespec="minutes")})
