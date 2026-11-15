@@ -16,10 +16,10 @@ export default function Escalations({ tick, toast }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold">Needs a person</h1>
+        <h1 className="font-display text-[1.7rem] font-semibold leading-tight text-stone-900">Needs a person</h1>
         <div className="flex gap-1">
           {['open', 'resolved'].map((s) => (
-            <button key={s} onClick={() => setStatus(s)} className={`rounded-full px-3 py-1.5 text-sm ${status === s ? 'bg-crumb-600 text-white' : 'bg-white text-stone-600 ring-1 ring-stone-200'}`}>{s === 'open' ? 'Open' : 'Resolved'}</button>
+            <button key={s} onClick={() => setStatus(s)} className={`rounded-full px-3 py-1.5 text-sm ${status === s ? 'bg-stone-900 text-white shadow-[0_6px_14px_-6px_rgba(0,0,0,.5)]' : 'bg-white text-stone-600 ring-1 ring-stone-200'}`}>{s === 'open' ? 'Open' : 'Resolved'}</button>
           ))}
         </div>
       </div>

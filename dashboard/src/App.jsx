@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, setToken, setUnauthorizedHandler, token } from './api.js'
 import { Toasts, go } from './ui.jsx'
+import { Icon, Logo } from './icons.jsx'
 import Login from './pages/Login.jsx'
 import Orders from './pages/Orders.jsx'
 import Inbox from './pages/Inbox.jsx'
@@ -10,19 +11,18 @@ import Customers from './pages/Customers.jsx'
 import Analytics from './pages/Analytics.jsx'
 
 const TABS = [
-  { id: 'orders', label: 'Orders', icon: '🧾' },
-  { id: 'inbox', label: 'Inbox', icon: '💬' },
-  { id: 'escalations', label: 'Needs you', icon: '🚨' },
-  { id: 'menu', label: 'Menu & stock', icon: '🍰' },
-  { id: 'customers', label: 'Customers', icon: '👥' },
-  { id: 'analytics', label: 'Analytics', icon: '📈' },
+  { id: 'orders', label: 'Orders', short: 'Orders', icon: 'orders' },
+  { id: 'inbox', label: 'Inbox', short: 'Inbox', icon: 'inbox' },
+  { id: 'escalations', label: 'Needs you', short: 'Needs', icon: 'alert' },
+  { id: 'menu', label: 'Menu & stock', short: 'Menu', icon: 'menu' },
+  { id: 'customers', label: 'Customers', short: 'People', icon: 'users' },
+  { id: 'analytics', label: 'Analytics', short: 'Stats', icon: 'chart' },
 ]
 
 const parseHash = () => {
   const [, page = 'orders', arg = ''] = window.location.hash.split('/')
   return { page: TABS.some((t) => t.id === page) ? page : 'orders', arg: decodeURIComponent(arg) }
 }
-
 
 let audio
 function beep(kind) {
@@ -38,6 +38,8 @@ function beep(kind) {
     })
   } catch { /* audio not available */ }
 }
+
+const role = () => { try { return localStorage.getItem('sc_role') === 'demo' ? 'demo' : 'owner' } catch { return 'owner' } }
 
 export default function App() {
   const [authed, setAuthed] = useState(!!token())
@@ -63,7 +65,14 @@ export default function App() {
     setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), ttl)
   }, [])
 
-  // Live updates: poll /updates every 4 seconds. Starts from "now" so a refresh does not replay old orders.
+  const toggleSound = () => {
+    const v = !sound
+    setSound(v)
+    try { localStorage.setItem('sc_sound', v ? 'on' : 'off') } catch { /* ignore */ }
+    if (v) beep('order')
+  }
+
+  // Live updates: poll /updates every 4 seconds, starting from "now" so a refresh never replays old orders.
   useEffect(() => {
     if (!authed) return undefined
     let stop = false
@@ -93,43 +102,66 @@ export default function App() {
   if (!authed) return <Login onDone={() => setAuthed(true)} />
 
   const page = route.page
-  const badge = { escalations: counts.escalations, orders: counts.orders }
   const props = { tick, arg: route.arg, toast }
+  const isDemo = role() === 'demo'
+  const badgeFor = (id) => (id === 'escalations' ? counts.escalations : id === 'orders' ? counts.orders : 0)
 
-  const demo = (() => { try { return localStorage.getItem('sc_role') === 'demo' } catch { return false } })()
   return (
     <div className="flex h-full flex-col md:flex-row">
-      <aside className="hidden w-60 shrink-0 flex-col border-r border-stone-200 bg-white md:flex">
-        <div className="px-5 py-5">
-          <div className="text-lg font-bold text-crumb-700">🧁 Sweet Crumbs</div>
-          <div className="text-xs text-stone-500">Owner dashboard</div>
+      {/* Sidebar (desktop) */}
+      <aside className="glass-strong m-3 mr-0 hidden w-64 shrink-0 flex-col rounded-3xl md:flex">
+        <div className="flex items-center gap-3 px-5 pb-4 pt-6">
+          <Logo />
+          <div className="leading-tight">
+            <div className="font-display text-lg font-semibold text-stone-900">Sweet Crumbs</div>
+            <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-stone-500">Owner console</div>
+          </div>
         </div>
-        <nav className="flex-1 space-y-1 px-3">
-          {TABS.map((t) => (
-            <button key={t.id} onClick={() => go(t.id)} className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm font-medium ${page === t.id ? 'bg-crumb-100 text-crumb-700' : 'text-stone-600 hover:bg-stone-100'}`}>
-              <span>{t.icon} {t.label}</span>
-              {t.id === 'escalations' && badge.escalations > 0 && <span className="rounded-full bg-red-600 px-2 text-xs text-white">{badge.escalations}</span>}
-              {t.id === 'orders' && badge.orders > 0 && <span title="Waiting for an advance check" className="rounded-full bg-amber-500 px-2 text-xs text-white">{badge.orders}</span>}
-            </button>
-          ))}
+        <nav className="flex-1 space-y-1 px-3 py-2">
+          {TABS.map((t) => {
+            const active = page === t.id
+            const n = badgeFor(t.id)
+            return (
+              <button key={t.id} onClick={() => go(t.id)} className={`group relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition ${active ? 'bg-white text-crumb-700 shadow-[0_6px_16px_-8px_rgba(61,36,20,.35)]' : 'text-stone-600 hover:bg-white/60 hover:text-stone-900'}`}>
+                {active && <span className="absolute -left-3 top-2.5 h-5 w-1 rounded-r-full bg-crumb-500" />}
+                <Icon name={t.icon} className={`h-[18px] w-[18px] ${active ? 'text-crumb-500' : 'text-stone-400 group-hover:text-stone-600'}`} />
+                <span className="flex-1">{t.label}</span>
+                {n > 0 && <span title={t.id === 'orders' ? 'Waiting for an advance check' : 'Open escalations'} className={`tnum rounded-full px-2 py-0.5 text-[11px] font-semibold text-white ${t.id === 'escalations' ? 'bg-rose-500' : 'bg-amber-500'}`}>{n}</span>}
+              </button>
+            )
+          })}
         </nav>
-        <div className="space-y-1 border-t border-stone-200 p-3 text-sm">
-          <button onClick={() => { const v = !sound; setSound(v); try { localStorage.setItem('sc_sound', v ? 'on' : 'off') } catch { /* ignore */ } if (v) beep('order') }} className="w-full rounded-lg px-3 py-2 text-left text-stone-600 hover:bg-stone-100">{sound ? '🔔 Sound on' : '🔕 Sound off'}</button>
-          <button onClick={logout} className="w-full rounded-lg px-3 py-2 text-left text-stone-600 hover:bg-stone-100">Log out</button>
+        <div className="m-3 space-y-1 rounded-2xl bg-white/55 p-2">
+          <div className="flex items-center gap-3 px-2 py-1.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold text-white" style={{ background: 'linear-gradient(145deg,#e0773a,#8b3110)' }}>{isDemo ? 'D' : 'O'}</span>
+            <div className="leading-tight">
+              <div className="text-sm font-semibold text-stone-800">{isDemo ? 'Demo visitor' : 'Owner'}</div>
+              <div className="text-[11px] text-stone-500">{isDemo ? 'Read-only access' : 'Full access'}</div>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-1">
+            <button onClick={toggleSound} className="flex items-center justify-center gap-2 rounded-xl px-2 py-2 text-xs font-medium text-stone-600 transition hover:bg-white"><Icon name={sound ? 'sound' : 'mute'} className="h-4 w-4" />{sound ? 'Sound on' : 'Muted'}</button>
+            <button onClick={logout} className="flex items-center justify-center gap-2 rounded-xl px-2 py-2 text-xs font-medium text-stone-600 transition hover:bg-white"><Icon name="logout" className="h-4 w-4" />Log out</button>
+          </div>
         </div>
       </aside>
 
-      <header className="flex items-center justify-between border-b border-stone-200 bg-white px-4 py-2 md:hidden">
-        <div className="font-bold text-crumb-700">🧁 Sweet Crumbs</div>
-        <div className="flex gap-1 text-sm">
-          <button onClick={() => { const v = !sound; setSound(v); try { localStorage.setItem('sc_sound', v ? 'on' : 'off') } catch { /* ignore */ } }} className="rounded-lg px-2 py-1" aria-label="Toggle sound">{sound ? '🔔' : '🔕'}</button>
-          <button onClick={logout} className="rounded-lg px-2 py-1 text-stone-600">Log out</button>
+      {/* Top bar (mobile) */}
+      <header className="glass-strong m-2 mb-0 flex items-center justify-between rounded-2xl px-3 py-2 md:hidden">
+        <div className="flex items-center gap-2.5"><Logo size={30} /><span className="font-display text-base font-semibold text-stone-900">Sweet Crumbs</span></div>
+        <div className="flex items-center gap-1 text-stone-600">
+          <button onClick={toggleSound} className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-white/70" aria-label="Toggle sound"><Icon name={sound ? 'sound' : 'mute'} className="h-[18px] w-[18px]" /></button>
+          <button onClick={logout} className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-white/70" aria-label="Log out"><Icon name="logout" className="h-[18px] w-[18px]" /></button>
         </div>
       </header>
 
       <main className="min-h-0 flex-1 overflow-y-auto">
-        {demo && <div className="bg-amber-100 px-4 py-1.5 text-center text-xs font-medium text-amber-900">Demo login: read-only. You can look around, but changes are switched off.</div>}
-        <div className="mx-auto max-w-6xl p-3 md:p-6">
+        {isDemo && (
+          <div className="mx-3 mt-3 flex items-center justify-center gap-2 rounded-xl bg-amber-100/80 px-4 py-1.5 text-center text-xs font-medium text-amber-900 ring-1 ring-amber-200 md:mx-6 md:mt-4">
+            <Icon name="shield" className="h-4 w-4" /> Demo login: read-only. You can look around, but changes are switched off.
+          </div>
+        )}
+        <div key={page} className="rise mx-auto max-w-6xl p-3 md:p-7">
           {page === 'orders' && <Orders {...props} />}
           {page === 'inbox' && <Inbox {...props} />}
           {page === 'escalations' && <Escalations {...props} />}
@@ -139,14 +171,19 @@ export default function App() {
         </div>
       </main>
 
-      <nav className="grid grid-cols-6 border-t border-stone-200 bg-white md:hidden">
-        {TABS.map((t) => (
-          <button key={t.id} onClick={() => go(t.id)} className={`relative flex flex-col items-center py-2 text-[10px] ${page === t.id ? 'font-semibold text-crumb-700' : 'text-stone-500'}`}>
-            <span className="text-lg leading-none">{t.icon}</span>
-            <span className="mt-0.5 truncate">{t.label.split(' ')[0]}</span>
-            {t.id === 'escalations' && badge.escalations > 0 && <span className="absolute right-3 top-1 rounded-full bg-red-600 px-1.5 text-[10px] text-white">{badge.escalations}</span>}
-          </button>
-        ))}
+      {/* Bottom tab bar (mobile) */}
+      <nav className="glass-strong m-2 mt-0 grid grid-cols-6 rounded-2xl p-1 md:hidden">
+        {TABS.map((t) => {
+          const active = page === t.id
+          const n = badgeFor(t.id)
+          return (
+            <button key={t.id} onClick={() => go(t.id)} className={`relative flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[10px] font-medium transition ${active ? 'bg-white text-crumb-700 shadow-sm' : 'text-stone-500'}`}>
+              <Icon name={t.icon} className="h-[19px] w-[19px]" />
+              <span>{t.short}</span>
+              {n > 0 && t.id === 'escalations' && <span className="tnum absolute right-2 top-0.5 rounded-full bg-rose-500 px-1.5 text-[9px] font-bold text-white">{n}</span>}
+            </button>
+          )
+        })}
       </nav>
       <Toasts items={toasts} dismiss={(t) => setToasts((x) => x.filter((y) => y.id !== t.id))} />
     </div>

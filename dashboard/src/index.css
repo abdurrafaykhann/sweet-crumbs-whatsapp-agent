@@ -1,19 +1,80 @@
 @import "tailwindcss";
 
+/* Warm "patisserie" palette: espresso text, cream surfaces, caramel accent. Overriding the stone scale restyles every page at once. */
 @theme {
-  --color-crumb-50: #fff7ed;
-  --color-crumb-100: #ffedd5;
-  --color-crumb-500: #c2410c;
-  --color-crumb-600: #9a3412;
-  --color-crumb-700: #7c2d12;
-  --color-crumb-900: #431407;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Nastaliq Urdu", sans-serif;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+
+  --color-stone-50: #fbf8f3;
+  --color-stone-100: #f4eee5;
+  --color-stone-200: #e9dfd1;
+  --color-stone-300: #d8cab6;
+  --color-stone-400: #a99b88;
+  --color-stone-500: #7c6e5f;
+  --color-stone-600: #5b4e42;
+  --color-stone-700: #42362c;
+  --color-stone-800: #2c221a;
+  --color-stone-900: #1d1610;
+
+  --color-crumb-50: #fff4ec;
+  --color-crumb-100: #ffe5d2;
+  --color-crumb-500: #c9501f;
+  --color-crumb-600: #ae3f14;
+  --color-crumb-700: #8b3110;
+  --color-crumb-900: #3d1b0d;
+
+  --shadow-glass: 0 1px 0 rgba(255, 255, 255, .8) inset, 0 10px 30px -12px rgba(61, 36, 20, .18);
+  --shadow-lift: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 18px 40px -14px rgba(61, 36, 20, .28);
 }
 
 html, body, #root { height: 100%; }
-body { background: #faf7f5; color: #1c1917; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Nastaliq Urdu", sans-serif; -webkit-tap-highlight-color: transparent; }
+body {
+  color: #2c221a;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  background-color: #f6f0e7;
+  background-image:
+    radial-gradient(60rem 38rem at 8% -6%, rgba(224, 138, 80, .20), transparent 60%),
+    radial-gradient(48rem 32rem at 98% 4%, rgba(190, 96, 112, .14), transparent 55%),
+    radial-gradient(52rem 36rem at 70% 108%, rgba(214, 170, 96, .18), transparent 60%);
+  background-attachment: fixed;
+}
+.font-display { font-family: var(--font-display); letter-spacing: -0.01em; }
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* Frosted glass: every white card in the app becomes a translucent pane over the warm background. */
+main .bg-white, .glass {
+  background-color: rgba(255, 255, 255, .62);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: var(--shadow-glass);
+  border: 1px solid rgba(255, 255, 255, .7);
+}
+main .ring-1 { --tw-ring-color: rgba(120, 90, 60, .13); }
+main button.bg-white:hover, main .hover\:ring-crumb-500:hover { transform: translateY(-1px); box-shadow: var(--shadow-lift); }
+main button.bg-white { transition: transform .18s ease, box-shadow .18s ease; }
+
+.glass-strong {
+  background-color: rgba(255, 252, 247, .78);
+  -webkit-backdrop-filter: blur(26px) saturate(1.6);
+  backdrop-filter: blur(26px) saturate(1.6);
+  border: 1px solid rgba(255, 255, 255, .8);
+  box-shadow: var(--shadow-lift);
+}
 
 /* Urdu script reads right to left inside chat bubbles */
 .rtl-text { unicode-bidi: plaintext; text-align: start; }
 
-@keyframes pop { from { transform: translateY(-8px); opacity: 0 } to { transform: none; opacity: 1 } }
-.pop { animation: pop .18s ease-out; }
+::selection { background: rgba(201, 80, 31, .22); }
+:focus-visible { outline: 2px solid rgba(201, 80, 31, .55); outline-offset: 2px; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: rgba(120, 90, 60, .22); border-radius: 999px; border: 3px solid transparent; background-clip: content-box; }
+
+@keyframes pop { from { transform: translateY(-8px) scale(.98); opacity: 0 } to { transform: none; opacity: 1 } }
+@keyframes rise { from { transform: translateY(10px); opacity: 0 } to { transform: none; opacity: 1 } }
+@keyframes shimmer { to { background-position: -200% 0 } }
+.pop { animation: pop .2s cubic-bezier(.2, .8, .2, 1); }
+.rise { animation: rise .35s cubic-bezier(.2, .8, .2, 1) both; }
+.skeleton { background: linear-gradient(90deg, rgba(120,90,60,.07) 25%, rgba(120,90,60,.14) 37%, rgba(120,90,60,.07) 63%); background-size: 200% 100%; animation: shimmer 1.4s infinite linear; border-radius: .75rem; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

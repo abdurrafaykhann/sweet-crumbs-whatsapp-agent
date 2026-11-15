@@ -130,6 +130,12 @@ def chat(c: Chat):
     return {"reply": r.text, "tools": [t["name"] for t in r.tools], "escalated": r.escalated, "silent": r.silent, "provider": r.provider}
 
 
+@app.get("/", include_in_schema=False)
+def landing_page():
+    """The project's front door: what it is, a live example, the results, and links to the chat and the owner console."""
+    return FileResponse(STATIC / "landing.html")
+
+
 @app.get("/ui")
 def chat_page():
     require_dev()
@@ -255,6 +261,8 @@ PRIVACY_HTML = """<!doctype html><html lang="en"><head><meta charset="utf-8"><me
 def privacy():
     return HTMLResponse(PRIVACY_HTML)
 
+
+app.mount("/static/vendor", StaticFiles(directory=STATIC / "vendor"), name="vendor")   # liquidGL (MIT) for the landing page's glass nav
 
 # The owner dashboard (React single-page app, hash routes). Mounted last so it never shadows an API route.
 if DASHBOARD.is_dir():

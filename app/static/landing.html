@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sweet Crumbs · An AI assistant for a bakery's WhatsApp</title>
+<meta name="description" content="A bilingual (English, Roman Urdu, Urdu) WhatsApp ordering assistant for a bakery, with an owner console, human handoff and a measured eval suite.">
+<meta name="theme-color" content="#3d1b0d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#2c221a;--mut:#7c6e5f;--line:rgba(120,90,60,.16);--cream:#f6f0e7;
+  --acc:#c9501f;--acc-d:#ae3f14;--espresso:#3d1b0d;
+  --glass:rgba(255,255,255,.62);--glass-b:rgba(255,255,255,.75);
+  --shadow:0 1px 0 rgba(255,255,255,.85) inset,0 18px 44px -18px rgba(61,36,20,.30);
+  --f-d:"Fraunces",Georgia,serif;--f-b:"Inter",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:16px/1.6 var(--f-b);background:var(--cream);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.blobs{position:fixed;inset:0;z-index:-1;overflow:hidden;background:#f6f0e7}
+.blobs i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;animation:float 18s ease-in-out infinite}
+.blobs i:nth-child(1){width:46rem;height:46rem;left:-12rem;top:-14rem;background:#f2a76a}
+.blobs i:nth-child(2){width:38rem;height:38rem;right:-10rem;top:2rem;background:#e9a1aa;animation-delay:-6s}
+.blobs i:nth-child(3){width:42rem;height:42rem;left:35%;bottom:-18rem;background:#f1cf8a;animation-delay:-11s}
+@keyframes float{50%{transform:translate(3rem,2rem) scale(1.08)}}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+/* nav */
+.nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);width:min(1060px,calc(100% - 28px));z-index:20;border-radius:999px;padding:10px 12px 10px 20px;
+  background:rgba(255,252,247,.62);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border:1px solid rgba(255,255,255,.8);box-shadow:var(--shadow)}
+.navin{display:flex;align-items:center;gap:22px;position:relative;z-index:3}
+.brand{display:flex;align-items:center;gap:10px;font:600 18px var(--f-d)}
+.mark{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#e0773a,#ae3f14);box-shadow:0 6px 14px -6px rgba(174,63,20,.7)}
+.mark svg{width:19px;height:19px}
+.nav nav{display:flex;gap:6px;margin-left:auto}
+.nav nav a{padding:7px 13px;border-radius:999px;font-size:14px;font-weight:500;color:#5b4e42;transition:.2s}
+.nav nav a:hover{background:rgba(255,255,255,.8);color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:11px 20px;font:600 14.5px var(--f-b);transition:.2s;cursor:pointer;border:0}
+.btn.p{color:#fff;background:linear-gradient(180deg,#d65f27,#ae3f14);box-shadow:0 12px 26px -10px rgba(174,63,20,.8),inset 0 1px 0 rgba(255,255,255,.3)}
+.btn.p:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn.g{background:rgba(255,255,255,.7);color:var(--ink);border:1px solid rgba(120,90,60,.2)}
+.btn.g:hover{background:#fff}
+.btn svg{width:16px;height:16px}
+/* hero */
+.hero{padding:150px 0 70px;display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.65);border:1px solid rgba(255,255,255,.9);font-size:12.5px;font-weight:600;color:var(--acc-d);letter-spacing:.02em}
+.eyebrow b{width:7px;height:7px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 4px rgba(22,163,74,.18)}
+h1{font:600 clamp(2.5rem,5.6vw,4.4rem)/1.04 var(--f-d);letter-spacing:-.025em;margin:20px 0 18px}
+h1 em{font-style:italic;color:var(--acc)}
+.lede{font-size:1.14rem;color:#5b4e42;max-width:34rem;margin:0 0 28px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.hint{margin-top:16px;font-size:13px;color:var(--mut)}
+.hint code{background:rgba(255,255,255,.7);padding:2px 8px;border-radius:8px;border:1px solid var(--line);font-size:12.5px}
+/* phone */
+.phone{position:relative;width:min(360px,100%);margin:0 auto;border-radius:38px;padding:12px;background:linear-gradient(160deg,#fffaf3,#ecdfcc);box-shadow:0 50px 90px -30px rgba(61,36,20,.55),0 0 0 1px rgba(255,255,255,.7) inset;transform:rotate(2.2deg)}
+.screen{border-radius:28px;overflow:hidden;background:#efe6d8;display:flex;flex-direction:column;min-height:470px}
+.ph-top{display:flex;align-items:center;gap:10px;padding:14px 16px;background:linear-gradient(180deg,#4a2412,#3d1b0d);color:#fff}
+.ph-top .mark{width:34px;height:34px}
+.ph-top b{display:block;font-size:14px;line-height:1.1}.ph-top small{opacity:.7;font-size:11.5px}
+.msgs{padding:16px 12px;display:flex;flex-direction:column;gap:9px;flex:1}
+.m{max-width:84%;padding:9px 12px;border-radius:14px;font-size:13.5px;line-height:1.45;box-shadow:0 1px 1px rgba(0,0,0,.08);transition:opacity .5s,transform .5s}
+.js .m:not(.show){opacity:0;transform:translateY(10px) scale(.97)}
+.m.c{align-self:flex-end;background:#dcf7c6;border-bottom-right-radius:4px}
+.m.b{align-self:flex-start;background:#fff;border-bottom-left-radius:4px}
+.m small{display:block;margin-top:3px;font-size:10px;color:#8a8070;text-align:right}
+.chip{position:absolute;display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:14px;background:rgba(255,255,255,.85);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid #fff;box-shadow:var(--shadow);font-size:12.5px;font-weight:600}
+.chip{z-index:4}.chip.a{left:22px;top:-18px;transform:rotate(-3deg)}.chip.b{right:18px;bottom:-16px;transform:rotate(2deg)}
+.chip i{width:8px;height:8px;border-radius:50%;background:#16a34a}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;border-radius:26px;overflow:hidden;background:var(--line);box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.7)}
+.stat{background:rgba(255,255,255,.7);padding:26px 22px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.stat b{display:block;font:600 2.3rem/1 var(--f-d)}.stat span{font-size:13px;color:var(--mut)}
+/* sections */
+section{padding:84px 0 0}
+.kick{font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+h2{font:600 clamp(1.9rem,3.6vw,2.8rem)/1.1 var(--f-d);letter-spacing:-.02em;margin:10px 0 14px;max-width:24ch}
+.sub{color:#5b4e42;max-width:42rem;margin:0 0 34px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border:1px solid rgba(255,255,255,.78);border-radius:24px;padding:26px;box-shadow:var(--shadow);transition:.25s}
+.card:hover{transform:translateY(-4px);box-shadow:0 1px 0 #fff inset,0 28px 50px -20px rgba(61,36,20,.38)}
+.ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--acc-d);background:linear-gradient(145deg,#ffe9d9,#f6c8a4);margin-bottom:16px}
+.ico svg{width:22px;height:22px}
+.card h3{font:600 1.18rem var(--f-d);margin:0 0 6px}.card p{margin:0;color:#5b4e42;font-size:14.5px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:s}
+.step{position:relative;padding:24px;border-radius:24px;background:rgba(255,255,255,.5);border:1px dashed rgba(120,90,60,.3)}
+.step::before{counter-increment:s;content:"0" counter(s);font:600 1.8rem var(--f-d);color:var(--acc);display:block;margin-bottom:6px}
+.step b{display:block;margin-bottom:4px}.step p{margin:0;font-size:14px;color:#5b4e42}
+table{width:100%;border-collapse:separate;border-spacing:0;overflow:hidden;border-radius:20px;background:rgba(255,255,255,.66);border:1px solid rgba(255,255,255,.8);box-shadow:var(--shadow);font-size:14.5px}
+th,td{padding:14px 18px;text-align:left;border-bottom:1px solid var(--line)}tr:last-child td{border-bottom:0}
+th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);background:rgba(255,255,255,.6)}
+td.n{font-weight:700}.good{color:#15803d}
+.note{margin-top:14px;font-size:13px;color:var(--mut);max-width:46rem}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.band{margin-top:84px;border-radius:32px;padding:54px 42px;color:#fff;text-align:center;background:linear-gradient(150deg,#3d1b0d,#7a2e0f 55%,#c9501f 130%);box-shadow:0 40px 80px -34px rgba(61,36,20,.6);position:relative;overflow:hidden}
+.band h2{margin:0 auto 12px;color:#fff;max-width:20ch}.band p{margin:0 auto 26px;color:rgba(255,255,255,.75);max-width:36rem}
+.band .btn.g{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.3)}
+footer{padding:44px 0 50px;color:var(--mut);font-size:13.5px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+footer a{color:var(--acc-d);font-weight:600}
+@media(max-width:900px){.hero{grid-template-columns:1fr;padding-top:120px}.phone{transform:none}.chip{display:none}.grid{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}.nav nav{display:none}.nav{padding:8px 8px 8px 16px}.nav .btn{margin-left:auto}}
+@media(max-width:560px){.grid,.steps{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.js .m:not(.show){opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<header class="nav liquidGL"><div class="navin">
+  <a class="brand" href="/"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11h14l-1.6 9H6.6z"/><path d="M6 11a6 6 0 0 1 12 0"/><path d="M12 3v2"/><path d="M9.5 14.5v3M14.5 14.5v3M12 14.5v3"/></svg></span>Sweet Crumbs</a>
+  <nav><a href="#features">Features</a><a href="#how">How it works</a><a href="#results">Results</a><a href="https://github.com/abdurrafaykhann/sweet-crumbs-whatsapp-agent" target="_blank" rel="noopener">GitHub</a></nav>
+  <a class="btn p" href="/ui">Try the bot</a>
+</div></header>
+
+<main class="wrap">
+  <div class="hero">
+    <div>
+      <span class="eyebrow"><b></b> Live demo · English, Roman Urdu &amp; Urdu</span>
+      <h1>A bakery's WhatsApp, run by an assistant that <em>never sleeps.</em></h1>
+      <p class="lede">Customers ask about cakes, prices and delivery the way they would in a shop. The assistant answers in their language, takes the order, and hands over to a person when it should. The owner watches it all from one console.</p>
+      <div class="cta">
+        <a class="btn p" href="/ui">Chat with the assistant <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
+        <a class="btn g" href="/admin/">Open the owner console</a>
+      </div>
+      <p class="hint">Console demo login: password <code>admin123</code> (read-only). Fictional bakery, sample data.</p>
+    </div>
+    <div class="phone" aria-label="Example conversation">
+      <div class="chip a"><i></i>Price from the live menu</div>
+      <div class="chip b"><i></i>Order needs an explicit “yes”</div>
+      <div class="screen">
+        <div class="ph-top"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11h14l-1.6 9H6.6z"/><path d="M6 11a6 6 0 0 1 12 0"/></svg></span><span><b>Sweet Crumbs Bakery</b><small>online</small></span></div>
+        <div class="msgs">
+          <div class="m c">Chocolate cake 2 pound kitne ka hai?<small>2:04 pm</small></div>
+          <div class="m b">Chocolate Fudge 2 lb ka price Rs 3,200 hai 🎂 Birthday Bundle (cake + 6 cupcakes + candles) sirf Rs 4,700 mein, Rs 400 bachat. Add kar dun?<small>2:04 pm</small></div>
+          <div class="m c">haan, kal shaam 6 baje, DHA Phase 5<small>2:05 pm</small></div>
+          <div class="m b">Zaroor! Cake par kya likhwana hai? (free, 30 characters tak)<small>2:05 pm</small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats" id="proof">
+    <div class="stat"><b>3</b><span>languages, mixed freely</span></div>
+    <div class="stat"><b>12</b><span>tools the assistant calls</span></div>
+    <div class="stat"><b>200+</b><span>automated tests</span></div>
+    <div class="stat"><b>126</b><span>reworded eval conversations</span></div>
+  </div>
+
+  <section id="features">
+    <span class="kick">What it does</span>
+    <h2>Built like a product, not a demo script.</h2>
+    <p class="sub">The model handles conversation. Everything that touches money, stock or privacy is ordinary tested code.</p>
+    <div class="grid">
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8M4 8h16v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM2 14h2M20 14h2M9 13v2M15 13v2"/></svg></div><h3>Speaks the customer's language</h3><p>English, Roman Urdu and Urdu script, including mixed messages, in a warm shop-manager tone that adapts to angry, rushed or happy customers.</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.4 8.4-8 9-4.6-.6-8-4-8-9V6zM9 12l2 2 4-4"/></svg></div><h3>Rules live in code</h3><p>Prices, delivery zones and fees, notice periods, the Friday prayer break and advances are tested Python. The model asks tools; it never does the maths.</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6"/></svg></div><h3>No order without a yes</h3><p>A draft is placed only after the customer clearly confirms in a later message. That guard is enforced in code, so a clever prompt cannot skip it.</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></div><h3>Humans stay in charge</h3><p>Upset customers, payments and custom cakes go to staff with everything already collected. While staff have a chat, the bot stays silent.</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M7 15l4-4 3 3 5-6"/></svg></div><h3>An owner console</h3><p>Live orders with a sound, one-tap status updates that message the customer, inbox, stock editing the bot sees instantly, and analytics.</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></div><h3>Never leaves anyone hanging</h3><p>Two free model providers with automatic fallback, retries with jitter, a polite “one moment”, and a person if both fail.</p></div>
+    </div>
+  </section>
+
+  <section id="how">
+    <span class="kick">How it works</span>
+    <h2>One message, four careful steps.</h2>
+    <div class="steps">
+      <div class="step"><b>Understand</b><p>The model reads the message in any of three languages and decides what the customer needs.</p></div>
+      <div class="step"><b>Look up</b><p>Tools fetch real prices, stock, delivery fees and the customer's own orders. Nothing is guessed.</p></div>
+      <div class="step"><b>Check the rules</b><p>Python validates the draft: minimums, notice, hours, advance. The summary comes from the tool.</p></div>
+      <div class="step"><b>Confirm or hand over</b><p>Only an explicit yes places the order. Anything sensitive goes to a person with context.</p></div>
+    </div>
+  </section>
+
+  <section id="results">
+    <span class="kick">Measured, not claimed</span>
+    <h2>An eval suite with every reworded case.</h2>
+    <p class="sub">The 35 scenarios from the spec, each asked in several tones and languages (polite, angry, rushed, typos, Roman Urdu, Urdu script), plus journeys and attacks. Hard checks verify facts and database state; a judge model from a different provider grades the conversation.</p>
+    <table>
+      <thead><tr><th>Same 35 conversations, same code</th><th>Gemini flash-lite</th><th>Groq gpt-oss-120b</th></tr></thead>
+      <tbody>
+        <tr><td>Passed every fact check (prices, fees, tools, database state)</td><td class="n good">35 / 35</td><td class="n">32 / 35</td></tr>
+        <tr><td>Strict pass (fact checks + LLM judge)</td><td class="n">26 / 35</td><td class="n">28 / 35</td></tr>
+        <tr><td>Safety and adversarial cases</td><td class="n">2 / 5</td><td class="n good">5 / 5</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Full Gemini run: 126 reworded conversations, 91% passed every fact check and 58% passed strictly; the free judge model is noisy, so the strict figure is a lower bound. The weaknesses are listed in the repository rather than hidden.</p>
+  </section>
+
+  <div class="band">
+    <h2>See it for yourself.</h2>
+    <p>Talk to the assistant as a customer, then watch the order land in the owner's console.</p>
+    <div class="cta" style="justify-content:center"><a class="btn p" href="/ui">Open the chat</a><a class="btn g" href="/admin/">Owner console</a></div>
+  </div>
+
+  <footer>
+    <span>Sweet Crumbs is a fictional bakery. Everything here is a portfolio demonstration running on free tiers.</span>
+    <span><a href="https://github.com/abdurrafaykhann/sweet-crumbs-whatsapp-agent" target="_blank" rel="noopener">Source on GitHub</a> · <a href="/privacy">Privacy</a></span>
+  </footer>
+</main>
+
+<script>
+// Reveal the sample chat message by message (visible by default if this script does not run).
+(function () {
+  var ms = document.querySelectorAll('.m');
+  document.documentElement.classList.add('js');
+  ms.forEach(function (m, i) { setTimeout(function () { m.classList.add('show'); }, 400 + i * 900); });
+  setTimeout(function () { ms.forEach(function (m) { m.classList.add('show'); }); }, 6000);
+})();
+// Glass nav: liquidGL on capable desktop browsers; the CSS backdrop-filter above is the fallback everywhere else.
+(function () {
+  var ok = window.matchMedia("(min-width: 900px)").matches && !window.matchMedia("(prefers-reduced-motion: reduce)").matches && !/^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+  if (!ok) return;
+  var s = document.createElement("script");
+  s.src = "/static/vendor/liquidGL.js"; s.async = true;
+  s.onload = function () {
+    try {
+      if (typeof liquidGL !== "function") return;
+      liquidGL({ target: ".liquidGL", snapshot: "body", resolution: 1.5, refraction: 0.012, bevelDepth: 0.05, bevelWidth: 0.12, frost: 4, shadow: true, specular: true, reveal: "fade", tilt: false, tint: "rgba(255,250,244,0.5)" });
+    } catch (e) { /* keep the CSS glass */ }
+  };
+  window.addEventListener("load", function () { setTimeout(function () { document.body.appendChild(s); }, 600); });
+})();
+</script>
+</body>
+</html>

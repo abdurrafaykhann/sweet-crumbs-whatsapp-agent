@@ -120,3 +120,11 @@ def test_privacy_page_is_public_and_bad_signatures_are_still_refused(db):
     with TestClient(main.app) as c:
         r = c.get("/privacy")
         assert r.status_code == 200 and "Privacy policy" in r.text
+
+
+def test_landing_page_and_vendor_script_are_served(db):
+    from fastapi.testclient import TestClient
+    with TestClient(main.app) as c:
+        r = c.get("/")
+        assert r.status_code == 200 and "Sweet Crumbs" in r.text and 'href="/ui"' in r.text
+        assert c.get("/static/vendor/liquidGL.js").status_code == 200

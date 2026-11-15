@@ -25,7 +25,7 @@ export default function Inbox({ tick, arg, toast }) {
   return (
     <div className="grid gap-4 md:grid-cols-[20rem_1fr]">
       <div className={`space-y-3 ${arg ? 'hidden md:block' : ''}`}>
-        <h1 className="text-xl font-bold">Inbox</h1>
+        <h1 className="font-display text-[1.7rem] font-semibold leading-tight text-stone-900">Inbox</h1>
         <input placeholder="Search name, phone, text" value={q} onChange={(e) => setQ(e.target.value)} className={inputCls} />
         <label className="flex items-center gap-2 text-sm text-stone-600"><input type="checkbox" checked={only} onChange={(e) => setOnly(e.target.checked)} /> Only chats that need a person</label>
         <ErrorNote error={list.error} />

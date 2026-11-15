@@ -2,7 +2,10 @@
 
 An AI agent that takes bakery orders on WhatsApp in **English, Roman Urdu and Urdu script**, built as a portfolio project for a fictional Karachi bakery. It understands meaning (no keyword matching), collects every detail before drafting an order, enforces the business rules in code, and never places an order without an explicit "yes" in a later message.
 
+![Sweet Crumbs landing page](docs/screenshots/landing.jpg)
+
 ## Live demo
+- **Overview:** https://sweet-crumbs-indol.vercel.app/ (what it is, a sample conversation, the measured results)
 - **Chat with the bot:** https://sweet-crumbs-indol.vercel.app/ui (pick a demo customer, or type any phone number; works in English, Roman Urdu and Urdu script)
 - **Owner dashboard:** https://sweet-crumbs-indol.vercel.app/admin/ (read-only demo login: password `admin123`; you can look at everything but not change anything)
 - Hosted free on Vercel with a Supabase Postgres database. The AI runs on free tiers (Groq, with Gemini as fallback), so under heavy use it may answer slowly or hand over to a human.
@@ -60,10 +63,10 @@ Demo customers (phone numbers and their orders) are in section 11 and 12 of the 
 - **Owner dashboard API (M6):** JWT login, orders with filters and search, status changes that message the customer in their language, advance verification by a person, inbox with take over / reply / hand back, escalation queue, menu and stock edits the bot sees at once, customers, analytics, live events ([docs/DASHBOARD.md](docs/DASHBOARD.md)).
 - **Owner dashboard (M7):** React + Vite + Tailwind, served by the API at `/admin` (password login, live orders with a sound, order detail with status buttons, inbox with take over / reply / hand back, "needs a person" queue, menu and stock editing, customers, analytics with model usage against the free-tier limits). Built to work on a phone.
 
-![Orders](docs/screenshots/dashboard-order.jpg)
+![Orders](docs/screenshots/dashboard-orders.jpg)
 ![Inbox](docs/screenshots/dashboard-inbox.jpg)
 ![Analytics](docs/screenshots/dashboard-analytics.jpg)
-![Payment check on a phone](docs/screenshots/dashboard-mobile-payment.jpg)
+![The console on a phone](docs/screenshots/dashboard-mobile.jpg)
 
 - **Tests:** 204, on SQLite and on PostgreSQL 17 (Redis paths on `fakeredis`). The model is replaced by a scripted fake in tests; live conversations on a real model are described in [docs/AGENT.md](docs/AGENT.md).
 

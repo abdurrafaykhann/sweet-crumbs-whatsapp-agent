@@ -20,13 +20,13 @@ export default function Orders({ tick, arg, toast }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <h1 className="text-xl font-bold">Orders</h1>
+        <h1 className="font-display text-[1.7rem] font-semibold leading-tight text-stone-900">Orders</h1>
         <div className="text-sm text-stone-500">{list.data ? `${list.data.total} order${list.data.total === 1 ? '' : 's'}` : ''}</div>
       </div>
 
       <div className="flex gap-1 overflow-x-auto pb-1">
         {STATUSES.map(([id, label]) => (
-          <button key={id} onClick={() => setFilters((f) => ({ ...f, status: id }))} className={`whitespace-nowrap rounded-full px-3 py-1.5 text-sm ${filters.status === id ? 'bg-crumb-600 text-white' : 'bg-white text-stone-600 ring-1 ring-stone-200'}`}>{label}</button>
+          <button key={id} onClick={() => setFilters((f) => ({ ...f, status: id }))} className={`whitespace-nowrap rounded-full px-3 py-1.5 text-sm ${filters.status === id ? 'bg-stone-900 text-white shadow-[0_6px_14px_-6px_rgba(0,0,0,.5)]' : 'bg-white text-stone-600 ring-1 ring-stone-200'}`}>{label}</button>
         ))}
       </div>
       <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
@@ -41,22 +41,27 @@ export default function Orders({ tick, arg, toast }) {
       {list.data && list.data.items.length === 0 && <Empty>No orders match.</Empty>}
       <div className="space-y-2">
         {(list.data?.items || []).map((o) => (
-          <button key={o.code} onClick={() => go('orders', o.code)} className="block w-full rounded-2xl bg-white p-3 text-left shadow-sm ring-1 ring-stone-200 hover:ring-crumb-500">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span className="font-semibold">{o.code}</span>
+          <button key={o.code} onClick={() => go('orders', o.code)} className="group flex w-full items-center gap-4 rounded-2xl bg-white p-4 text-left">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-bold text-crumb-700" style={{ background: 'linear-gradient(145deg,#ffe9d9,#f6c8a4)' }}>
+              {(o.customer.name || o.customer.phone || '?').trim().charAt(0).toUpperCase()}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="flex flex-wrap items-center gap-2">
+                <span className="tnum font-semibold text-stone-900">{o.code}</span>
                 <StatusBadge status={o.status} label={o.status_label} />
                 {o.source === 'staff' && <Badge tone="purple">staff</Badge>}
                 {o.status === 'awaiting_advance' && <Badge tone="amber">check payment</Badge>}
-              </div>
-              <div className="font-semibold">{rs(o.total)}</div>
-            </div>
-            <div className="mt-1 text-sm text-stone-700">{o.items}</div>
-            <div className="mt-1 flex flex-wrap gap-x-3 text-xs text-stone-500">
-              <span>{o.customer.name || o.customer.phone}</span>
-              <span>{o.fulfilment === 'pickup' ? `Pickup · ${o.branch || ''}` : `Delivery · ${o.address || ''}`}</span>
-              <span>{o.asap ? 'ASAP' : when(o.slot_start)}</span>
-            </div>
+              </span>
+              <span className="mt-1 block truncate text-sm text-stone-700">{o.items}</span>
+              <span className="mt-0.5 flex flex-wrap gap-x-3 text-xs text-stone-500">
+                <span className="font-medium text-stone-600">{o.customer.name || o.customer.phone}</span>
+                <span>{o.fulfilment === 'pickup' ? `Pickup · ${o.branch || ''}` : `Delivery · ${o.address || ''}`}</span>
+              </span>
+            </span>
+            <span className="shrink-0 text-right">
+              <span className="tnum block font-display text-lg font-semibold text-stone-900">{rs(o.total)}</span>
+              <span className="block text-xs text-stone-500">{o.asap ? 'ASAP' : when(o.slot_start)}</span>
+            </span>
           </button>
         ))}
       </div>

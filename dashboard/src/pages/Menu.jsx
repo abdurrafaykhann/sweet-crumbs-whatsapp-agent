@@ -17,11 +17,11 @@ export default function Menu({ tick, toast }) {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-xl font-bold">Menu & stock</h1>
+        <h1 className="font-display text-[1.7rem] font-semibold leading-tight text-stone-900">Menu & stock</h1>
         <p className="text-sm text-stone-500">Changes apply to the very next customer message. Leave stock empty for made-to-order items.</p>
       </div>
       <div className="flex gap-1 overflow-x-auto pb-1">
-        {cats.map((c) => <button key={c} onClick={() => setCat(c)} className={`whitespace-nowrap rounded-full px-3 py-1.5 text-sm capitalize ${cat === c ? 'bg-crumb-600 text-white' : 'bg-white text-stone-600 ring-1 ring-stone-200'}`}>{c}</button>)}
+        {cats.map((c) => <button key={c} onClick={() => setCat(c)} className={`whitespace-nowrap rounded-full px-3 py-1.5 text-sm capitalize ${cat === c ? 'bg-stone-900 text-white shadow-[0_6px_14px_-6px_rgba(0,0,0,.5)]' : 'bg-white text-stone-600 ring-1 ring-stone-200'}`}>{c}</button>)}
       </div>
       <ErrorNote error={error || menu.error} />
       <div className="grid gap-3 lg:grid-cols-2">

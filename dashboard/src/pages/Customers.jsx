@@ -12,7 +12,7 @@ export default function Customers({ tick }) {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-bold">Customers</h1>
+      <h1 className="font-display text-[1.7rem] font-semibold leading-tight text-stone-900">Customers</h1>
       <input placeholder="Search name or phone" value={q} onChange={(e) => setQ(e.target.value)} className={inputCls} />
       <ErrorNote error={list.error} />
       {list.data && rows.length === 0 && <Empty>No customers yet.</Empty>}
