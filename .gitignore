@@ -24,3 +24,6 @@ evals/nohup.out
 *.db-wal
 *.db.memory-shm
 *.db.memory-wal
+
+.vercel
+.env*

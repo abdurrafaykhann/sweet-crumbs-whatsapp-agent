@@ -7,3 +7,6 @@ dashboard/src
 *.db
 *.memory
 .env
+brag-output
+*.mp4
+.env.local
