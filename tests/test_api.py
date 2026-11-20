@@ -122,9 +122,17 @@ def test_privacy_page_is_public_and_bad_signatures_are_still_refused(db):
         assert r.status_code == 200 and "Privacy policy" in r.text
 
 
-def test_landing_page_and_vendor_script_are_served(db):
+def test_landing_page_is_served(db):
     from fastapi.testclient import TestClient
     with TestClient(main.app) as c:
         r = c.get("/")
         assert r.status_code == 200 and "Sweet Crumbs" in r.text and 'href="/ui"' in r.text
-        assert c.get("/static/vendor/liquidGL.js").status_code == 200
+
+
+def test_landing_page_ships_its_images_and_scripts(db):
+    from fastapi.testclient import TestClient
+    with TestClient(main.app) as c:
+        html = c.get("/").text
+        for needle in ('id="gl"', "three@0.160.0", "gsap", "lenis", "/static/img/dashboard-orders.jpg"):
+            assert needle in html, needle
+        assert c.get("/static/img/dashboard-orders.jpg").status_code == 200

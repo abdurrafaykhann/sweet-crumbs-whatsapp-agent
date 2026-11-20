@@ -262,7 +262,7 @@ def privacy():
     return HTMLResponse(PRIVACY_HTML)
 
 
-app.mount("/static/vendor", StaticFiles(directory=STATIC / "vendor"), name="vendor")   # liquidGL (MIT) for the landing page's glass nav
+app.mount("/static/img", StaticFiles(directory=STATIC / "img"), name="img")   # screenshots for the landing page gallery
 
 # The owner dashboard (React single-page app, hash routes). Mounted last so it never shadows an API route.
 if DASHBOARD.is_dir():
