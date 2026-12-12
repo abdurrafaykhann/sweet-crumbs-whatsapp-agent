@@ -1,5 +1,7 @@
 # Sweet Crumbs: a WhatsApp AI agent for a bakery
 
+Built by **Abdul Rafay Khan**, AI Engineer: [portfolio](https://abdul-rafay-khan-portfolio-plum.vercel.app) · [case study](https://abdul-rafay-khan-portfolio-plum.vercel.app/work/sweet-crumbs-whatsapp-agent)
+
 An AI agent that takes bakery orders on WhatsApp in **English, Roman Urdu and Urdu script**, built as a portfolio project for a fictional Karachi bakery. It understands meaning (no keyword matching), collects every detail before drafting an order, enforces the business rules in code, and never places an order without an explicit "yes" in a later message.
 
 ![Sweet Crumbs landing page](docs/screenshots/landing.jpg)
